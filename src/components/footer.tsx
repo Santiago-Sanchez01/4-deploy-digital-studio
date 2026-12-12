@@ -1,6 +1,4 @@
 import { ButtonLink, Logo, SectionLabel } from "./ui";
-import { contactEmail } from "@/config/contact";
-import { ContactPending } from "./contact-action";
 
 export function Contact() {
   return (
@@ -10,7 +8,7 @@ export function Contact() {
         <div className="contact-content">
           <h2 id="contact-title">¿Construimos<br /><span>algo juntos?</span></h2>
           <p>Contanos qué tenés en mente. Nosotros te ayudamos a hacerlo realidad.</p>
-          {contactEmail ? <ButtonLink href={`mailto:${contactEmail}`} secondary>Empecemos un proyecto</ButtonLink> : <ContactPending />}
+          <ButtonLink href="/contacto" secondary>Empecemos un proyecto</ButtonLink>
         </div>
         <div className="contact-bottom technical"><span>BUENOS AIRES, ARGENTINA</span><span>DISEÑO, CÓDIGO Y ATENCIÓN AL DETALLE.</span></div>
       </div>
