@@ -26,7 +26,15 @@ function sameOrigin(request: Request): boolean {
   if (site && site !== "same-origin" && site !== "none") return false;
   const origin = request.headers.get("origin");
   if (!origin) return true; // JSON only; no CORS on this route. Some in-app browsers omit metadata.
-  return origin === new URL(request.url).origin;
+  const url = new URL(request.url);
+  if (origin === url.origin) return true;
+  // Next may normalize the Request URL to localhost behind its HTTP server.
+  // Compare the browser Origin against the request's public host and scheme.
+  const headerValue = (name: string) => request.headers.get(name)?.split(",")[0].trim();
+  const scheme = headerValue("x-forwarded-proto") ?? url.protocol.slice(0, -1);
+  if (scheme !== "https" && scheme !== "http") return false;
+  const hosts = [headerValue("host"), headerValue("x-forwarded-host")];
+  return hosts.some(host => host && origin === `${scheme}://${host.toLowerCase()}`);
 }
 
 async function readJson(request: Request): Promise<unknown> {

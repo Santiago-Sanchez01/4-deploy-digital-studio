@@ -146,3 +146,16 @@ test("uncertain provider outcomes temporarily suppress retries; HTTP 200 alone n
   assert.equal((await handler(post({ requestId }))).status, 200);
   assert.equal(calls, 2);
 });
+
+test("accepts browser Origin through Next when Request.url uses an internal host", async () => {
+  const handler = createContactHandler({ endpoint: () => endpoint, send: stub });
+  const request = new Request("http://localhost:3000/api/contact", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json", Origin: origin, "Sec-Fetch-Site": "same-origin",
+      Host: "www.example.org", "X-Forwarded-Proto": "https",
+    },
+    body: JSON.stringify({ ...inbound, requestId: randomUUID() }),
+  });
+  assert.equal((await handler(request)).status, 200);
+});
