@@ -128,7 +128,7 @@ export function ContactForm({ enabled }: { enabled: boolean }) {
   }
 
   if (feedback.phase === "success") {
-    return <section id="consulta" className={`${styles.panel} ${styles.confirmation}`} aria-labelledby="contact-success">
+    return <section id="consulta" className={`${styles.panel} ${styles.confirmation}`} tabIndex={-1} aria-labelledby="contact-success">
       <div className={styles.successIcon}><Check aria-hidden="true" size={25} /></div>
       <h2 id="contact-success" ref={success} tabIndex={-1}>¡Recibimos tu consulta!</h2>
       <p>Gracias por contarnos sobre tu proyecto. Nos pondremos en contacto con vos.</p>
@@ -139,7 +139,7 @@ export function ContactForm({ enabled }: { enabled: boolean }) {
     </section>;
   }
 
-  return <section id="consulta" className={styles.panel} aria-labelledby="contact-heading">
+  return <section id="consulta" className={styles.panel} tabIndex={-1} aria-labelledby="contact-heading">
     <div className={styles.eyebrow}><span aria-hidden="true" /> CONTACTO <ArrowDownRight aria-hidden="true" size={15} /></div>
     <h2 id="contact-heading">Hablemos de tu proyecto.</h2>
     <p className={styles.description}>Completá estos datos y nos pondremos en contacto con vos.</p>

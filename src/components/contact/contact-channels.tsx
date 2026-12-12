@@ -1,6 +1,7 @@
 "use client";
 import { useRef, useState } from "react";
-import { ArrowUpRight, Check, Copy, Camera, Mail } from "lucide-react";
+import { ArrowUpRight, Check, Copy, Mail } from "lucide-react";
+import { InstagramIcon } from "./instagram-icon";
 import { studio } from "@/config/studio";
 import styles from "@/app/contacto/contact-page.module.css";
 
@@ -43,10 +44,10 @@ export function ContactChannels() {
           </div>
         </article>
         <article className={styles.channel}>
-          <Camera className={styles.channelIcon} aria-hidden size={20}/>
+          <InstagramIcon className={styles.channelIcon}/>
           <div className={styles.channelData}><h3>Instagram</h3><p>{studio.instagramHandle}</p></div>
           <a className={styles.iconLink} href={studio.instagramDM} aria-label="Enviar un mensaje por Instagram"><span>Mensaje</span><ArrowUpRight aria-hidden size={17}/></a>
-          <div className={styles.copyStatus}><a href={studio.instagramProfile}>Ver perfil oficial <ArrowUpRight aria-hidden size={13}/></a></div>
+          <div className={styles.profileAlternative}><a href={studio.instagramProfile}>Ver perfil oficial <ArrowUpRight aria-hidden size={13}/></a></div>
         </article>
       </div>
     </section>
