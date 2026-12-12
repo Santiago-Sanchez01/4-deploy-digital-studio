@@ -81,11 +81,24 @@
 }
 
 .field :is(input,textarea)::placeholder { color: #a0aec0; opacity: 1; }
-.field select { appearance: none; padding-inline-end: 2.3rem; }
-.field select:invalid { color: #a0aec0; }
+.field select { appearance: none; padding-inline-end: 2.3rem; color: transparent; grid-area: 1 / 1; height: 100%; }
+.field select:invalid + .selectValue { color: #a0aec0; }
 .field select option { color: #f5f7fa; background: #071222; }
 .field textarea { resize: vertical; min-height: 6.1rem; }
-.selectWrap { position: relative; }
+.selectWrap { position: relative; display: grid; min-width: 0; }
+.selectValue {
+  grid-area: 1 / 1;
+  align-self: center;
+  min-width: 0;
+  padding: .72rem 2.3rem .72rem .84rem;
+  pointer-events: none;
+  overflow-wrap: anywhere;
+  color: #f5f7fa;
+  font-size: 1rem;
+  line-height: 1.3;
+}
+.fieldHelp { margin: 0; color: #adbcd1; font-size: .81rem; line-height: 1.45; }
+.adviceStatus:empty { position: absolute; }
 .selectWrap svg { position: absolute; right: .8rem; top: 50%; transform: translateY(-50%); pointer-events: none; color: #8cc9ff; }
 .field :is(input,select,textarea)[aria-invalid="true"] { border-color: #f1a2ad; }
 .fieldError { margin: 0; color: #ffc4cd; font-size: .81rem; line-height: 1.35; }
@@ -160,3 +173,11 @@
   .fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (prefers-reduced-motion: reduce) { .spinner { animation: none; } }
+
+@media (forced-colors: active) {
+  .field select { forced-color-adjust: none; background: Canvas; border-color: ButtonText; }
+  .field select:focus-visible { outline-color: Highlight; }
+  .field select option, .selectValue { color: CanvasText; background: Canvas; }
+  .selectValue { background: transparent; }
+  .field select:invalid + .selectValue { color: GrayText; }
+}

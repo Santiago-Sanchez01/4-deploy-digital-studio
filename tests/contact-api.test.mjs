@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { contactSchema, serviceOptions } from "../src/lib/contact-schema.ts";
+import { adviceGoal, contactSchema, goalOptions } from "../src/lib/contact-schema.ts";
 import { createContactHandler, getFormspreeEndpoint } from "../src/lib/contact-server.ts";
 
 const endpoint = "https://formspree.io/f/demo1234";
@@ -10,7 +10,7 @@ const inbound = {
   name: "  Ana Pérez  ",
   email: "  hola@example.com  ",
   business: "",
-  service: serviceOptions[0],
+  goal: goalOptions[0],
   message: "  Busco una web para mi negocio.  ",
   _gotcha: "",
 };
@@ -21,10 +21,12 @@ const post = (patch = {}, headers = {}) => new Request(origin + "/api/contact", 
   body: JSON.stringify({ ...inbound, requestId: randomUUID(), ...patch }),
 });
 
-test("schema trims input, permits omitted business, and whitelists the seven services", () => {
-  assert.equal(serviceOptions.length, 7);
+test("schema trims input, permits omitted business, and whitelists the six business goals", () => {
+  assert.equal(goalOptions.length, 6);
   assert.equal(contactSchema.parse({ ...inbound, business: undefined }).name, "Ana Pérez");
-  assert.equal(contactSchema.safeParse({ ...inbound, service: "Aplicaciones personalizadas" }).success, false);
+  for (const goal of goalOptions) assert.equal(contactSchema.parse({ ...inbound, goal }).goal, goal);
+  assert.equal(contactSchema.safeParse({ ...inbound, goal: "Landing page" }).success, false);
+  assert.equal(contactSchema.safeParse({ ...inbound, goal: "Aplicaciones personalizadas" }).success, false);
 });
 
 test("Formspree collector accepts only its HTTPS form path", () => {
@@ -36,10 +38,10 @@ test("Formspree collector accepts only its HTTPS form path", () => {
 
 test("validates the submission server-side before calling the provider", async () => {
   const handler = createContactHandler({ endpoint: () => endpoint, send: () => assert.fail("provider called") });
-  const reply = await handler(post({ name: "", email: "mal", service: "otro", message: "no" }));
+  const reply = await handler(post({ name: "", email: "mal", goal: "otro", message: "no" }));
   assert.equal(reply.status, 422);
   const body = await reply.json();
-  assert.deepEqual(Object.keys(body.errors), ["name", "email", "service", "message"]);
+  assert.deepEqual(Object.keys(body.errors), ["name", "email", "goal", "message"]);
 });
 
 test("honeypot is rejected without forwarding or false success", async () => {
@@ -74,12 +76,12 @@ test("confirmed provider acceptance includes email for Reply-To, sends no correl
     assert.equal(init.method, "POST");
     assert.equal(init.redirect, "error");
     assert.deepEqual(JSON.parse(init.body), {
-      name: "Ana Pérez", email: "hola@example.com", service: serviceOptions[0],
+      name: "Ana Pérez", email: "hola@example.com", Objetivo: adviceGoal,
       message: "Busco una web para mi negocio.", _gotcha: "",
     });
     return stub();
   } });
-  const reply = await handler(post());
+  const reply = await handler(post({ goal: adviceGoal }));
   assert.equal(reply.headers.get("Cache-Control"), "no-store");
   assert.deepEqual(await reply.json(), { ok: true });
 });

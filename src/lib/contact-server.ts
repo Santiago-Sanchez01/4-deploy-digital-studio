@@ -111,7 +111,7 @@ export function createContactHandler({ endpoint, send = fetch, now = Date.now }:
           name: data.name,
           email: data.email,
           ...(data.business ? { business: data.business } : {}),
-          service: data.service,
+          Objetivo: data.goal,
           message: data.message,
           _gotcha: "",
         }),

@@ -3,9 +3,9 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ArrowDownRight, ArrowRight, Check, ChevronDown, LoaderCircle } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import type { z } from "zod";
-import { contactFields, contactSchema, serviceOptions, type ContactField } from "@/lib/contact-schema";
+import { adviceGoal, contactFields, contactSchema, goalOptions, type ContactField } from "@/lib/contact-schema";
 import { studio } from "@/config/studio";
 import styles from "./contact-form.module.css";
 
@@ -19,8 +19,8 @@ const labels: Record<ContactField, string> = {
   name: "Nombre y apellido",
   email: "Correo electrónico",
   business: "Nombre de tu negocio o emprendimiento",
-  service: "Servicio de interés",
-  message: "Contanos sobre tu proyecto",
+  goal: "¿Qué te gustaría lograr?",
+  message: "Contanos un poco sobre tu idea.",
 };
 
 function makeRequestId() {
@@ -52,10 +52,13 @@ export function ContactForm({ enabled }: { enabled: boolean }) {
   const sending = useRef(false);
   const honeypot = useRef<HTMLInputElement>(null);
   const success = useRef<HTMLHeadingElement>(null);
-  const { register, handleSubmit, reset, setError, setFocus, formState: { errors } } = useForm<FormValues, unknown, Submission>({
+  const { control, register, handleSubmit, reset, setError, setFocus, formState: { errors } } = useForm<FormValues, unknown, Submission>({
     resolver: zodResolver(contactSchema),
     mode: "onTouched",
   });
+
+  const goal = useWatch({ control, name: "goal" });
+  const showAdvice = goal === adviceGoal;
 
   useEffect(() => {
     if (feedback.phase === "success") success.current?.focus();
@@ -112,10 +115,10 @@ export function ContactForm({ enabled }: { enabled: boolean }) {
   }
 
   const pending = feedback.phase === "pending";
-  const fieldProps = (field: ContactField) => ({
+  const fieldProps = (field: ContactField, hintId?: string) => ({
     id: `contact-${field}`,
     "aria-invalid": Boolean(errors[field]),
-    "aria-describedby": errors[field] ? `contact-${field}-error` : undefined,
+    "aria-describedby": [hintId, errors[field] && `contact-${field}-error`].filter(Boolean).join(" ") || undefined,
     ...register(field),
   });
 
@@ -170,19 +173,26 @@ export function ContactForm({ enabled }: { enabled: boolean }) {
           {fieldError("business")}
         </div>
         <div className={`${styles.field} ${styles.wide}`}>
-          <label htmlFor="contact-service">{labels.service}</label>
+          <label htmlFor="contact-goal">{labels.goal}</label>
           <div className={styles.selectWrap}>
-            <select {...fieldProps("service")} defaultValue="" required>
-              <option value="" disabled>Seleccioná un servicio</option>
-              {serviceOptions.map((option) => <option value={option} key={option}>{option}</option>)}
+            <select {...fieldProps("goal", showAdvice ? "contact-goal-advice" : undefined)} defaultValue="" required>
+              <option value="" disabled>Seleccioná una opción.</option>
+              {goalOptions.map((option) => <option value={option} key={option}>{option}</option>)}
             </select>
+            <span className={styles.selectValue} aria-hidden="true">{goal || "Seleccioná una opción."}</span>
             <ChevronDown aria-hidden="true" size={17} />
           </div>
-          {fieldError("service")}
+          <div className={styles.adviceStatus} aria-live="polite" aria-atomic="true">
+            {showAdvice && <p id="contact-goal-advice" className={styles.fieldHelp}>
+              ¡No hay problema! Contanos un poco sobre tu negocio y buscamos juntos la mejor solución.
+            </p>}
+          </div>
+          {fieldError("goal")}
         </div>
         <div className={`${styles.field} ${styles.wide}`}>
           <label htmlFor="contact-message">{labels.message}</label>
-          <textarea {...fieldProps("message")} rows={4} maxLength={3000} placeholder="¿Qué querés hacer y qué necesitás que resuelva tu web?" required />
+          <textarea {...fieldProps("message", "contact-message-help")} rows={4} maxLength={3000} placeholder="Tengo un emprendimiento y me gustaría…" required />
+          <p id="contact-message-help" className={styles.fieldHelp}>No hace falta que utilices términos técnicos.</p>
           {fieldError("message")}
         </div>
         <div hidden>
